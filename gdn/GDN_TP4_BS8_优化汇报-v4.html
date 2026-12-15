@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GDN 算子性能优化实践 · Zeus3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061420;color:#102b40;font:24px/1.43 "Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","SimHei",sans-serif;font-variant-numeric:tabular-nums}
+main{position:absolute;top:50%;left:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1))}
+section{position:absolute;inset:0;display:none;background:#f5f8fa;padding:48px 76px 80px;overflow:hidden}
+section.on{display:block}.dark{background:#0b2336;color:#f6fbff;--muted:#afc5d3;--teal:#5de3c7;--line:#345163;--soft:#153449}
+:root{--muted:#476579;--teal:#007961;--line:#cbdbe2;--soft:#e6eef3}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header,footer,small{font-size:19px;color:var(--muted)}header{letter-spacing:2px;font-weight:650}header b:before{content:'';display:inline-block;width:32px;height:12px;margin-right:13px;background:linear-gradient(120deg,transparent 12%,#1bc4a0 12% 44%,transparent 44% 54%,#3494e8 54% 86%,transparent 86%)}
+h1,h2,h3,p{margin:0}h1{font-size:60px;line-height:1.24;letter-spacing:-2px;margin:23px 0 10px}h2{font-size:32px;margin-bottom:16px}h3{font-size:26px;margin:18px 0 6px}p{color:var(--muted)}strong,em{font-style:normal;color:var(--teal)}em{font-weight:bold}small{display:block}footer{position:absolute;bottom:22px;left:76px;right:76px;border-top:1px solid var(--line);padding-top:15px;padding-right:490px}
+nav{position:absolute;bottom:16px;right:74px;gap:9px}button{background:transparent;border:0;color:inherit;font:inherit;font-size:20px;padding:6px 11px;border-radius:6px;cursor:pointer}button:hover,button:focus-visible{background:#238cbc38}button:disabled{opacity:.3;cursor:default}nav span{font:20px monospace}nav.light{color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:36px}.panel{background:var(--soft);padding:26px 30px;border-radius:16px}.rule{border-top:1px solid var(--line);margin:24px 0}.big{font-size:100px;line-height:1.1;letter-spacing:-4px;font-weight:750}.num{font:700 44px/1.3 Arial,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:23px}td,th{border-bottom:1px solid var(--line);padding:11px 6px;text-align:right}th{font-size:19px;color:var(--muted)}td:first-child,th:first-child{text-align:left}td:last-child{color:var(--teal);font-weight:bold}
+.flow{display:flex;align-items:center;gap:12px}.box{padding:14px 18px;background:var(--soft);border-radius:10px;text-align:center;font-weight:650}.vp{background:#cff3e9;color:#06634f}.pe{background:#d9ebff;color:#175599}.mem{background:#fbe7c8;color:#894700}.flow i{font-style:normal;color:var(--muted)}
+.note{margin-top:24px;padding:15px 22px;border-left:6px solid #12b596;background:var(--soft);font-size:23px}.bar{height:15px;border-radius:4px;background:var(--soft);overflow:hidden}.bar b{display:block;height:100%;background:#12b596}.small{font-size:21px}
+svg{width:100%;display:block}svg text{font-family:inherit;fill:currentColor}svg .sub{font-size:20px;fill:var(--muted)}
+#menu{position:absolute;inset:0;background:#061420cc;display:grid;place-items:center;z-index:3}#menu[hidden]{display:none}#menu div{width:850px;padding:32px;background:white;border-radius:18px}#menu button{display:block;width:100%;text-align:left;font-size:25px;padding:13px}
+@page{size:1600px 900px;margin:0}@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{position:static;transform:none;height:auto}section{position:relative;display:block;height:900px;break-after:page}section:last-of-type{break-after:auto}nav,#menu{display:none!important}}
+section{padding-top:40px}
+.grid{margin-top:28px}
+section:nth-of-type(3) .panel,section.nextSteps .panel{padding:18px 26px}
+section:nth-of-type(7) td{padding:8px 4px}
+section:nth-of-type(7) .note{font-size:21px;padding:10px 16px}
+section:nth-of-type(7) h3,section.nextSteps h3{margin-top:10px}
+section.nextSteps .grid{gap:38px;grid-template-columns:52% 1fr}
+section.nextSteps h2{font-size:28px}
+section.nextSteps p,section:nth-of-type(7) p{font-size:22px}
+section.nextSteps .note{margin-top:15px}
+.bank p,.pipe p{font-size:23px}
+.bank .grid,.pipe .grid{grid-template-columns:55% 1fr;gap:36px}
+.bank .panel,.pipe .panel{padding:22px 26px}
+.bank td,.pipe td{padding:9px 5px}
+.pipe .note,.bank .note{margin-top:18px;padding:12px 18px}
+.pipe h3{margin-top:8px}
+.pipe td{padding:6px 5px}
+.pipe .grid,.bank .grid{margin-top:18px}
+.pipe .panel{padding:16px 24px}
+.pipe .note{margin-top:12px;padding:8px 18px}
+.bank h3{margin-top:10px}
+section:first-child .flow .box{font-size:22px;padding:14px 12px;white-space:nowrap}
+#flow{margin:12px auto 6px;width:98%}
+.features{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:16px}
+.features div{padding:12px 18px;border-radius:10px;font-size:21px}
+.features b{display:block;font-size:23px;margin-bottom:4px}
+section:nth-of-type(4) .note{margin-top:12px;padding:8px 22px}
+section:nth-of-type(4) .grid{margin-top:18px}
+section:nth-of-type(4) h3{margin-top:10px}
+section:nth-of-type(4) h2{margin-bottom:10px}
+section:nth-of-type(4) .panel{padding:18px 26px}
+section:nth-of-type(4) .grid p,section:nth-of-type(3) .grid p{font-size:22px}
+.lessons table{margin:20px 0 32px}
+.lessons th,.lessons td{text-align:left;padding:14px 12px}
+.lessons th:first-child{width:28%}
+.lessons th:nth-child(2){width:37%}
+.lessons td:first-child{font-weight:700;font-size:26px}
+.lessons td:first-child strong{margin-right:23px;font:700 25px Arial}
+.lessons td:last-child{color:inherit;font-weight:400}
+.lessons td strong{font-size:28px}
+.lessons .cost{color:#ac4d0c}
+.lessons .flow{justify-content:space-between;margin-top:16px;font-size:22px}
+.lessons .box{padding:14px 19px}
+</style>
+<main>
+<section class="dark on" data-topic="优化背景与成果">
+<h1>GDN 算子性能优化实践</h1>
+<p>Qwen3.5-9B　/　Zeus3　/　TP4 单 rank　/　BS8 Decode　/　400 MHz</p>
+<div class="grid" style="grid-template-columns: 43% 1fr;gap:72px;margin-top:45px">
+<div><h2>每一步 Decode，24 层 GDN 反复执行</h2>
+<p>模型交替使用 Gated DeltaNet 和全注意力。GDN 用固定大小的递归状态保留历史信息，每步只需读取并更新当前请求的状态。</p>
+<div class="panel" style="margin:32px 0"><small>模型中的混合结构 · 示意</small>
+<div class="flow" style="margin:18px 0"><div class="box vp">GDN 层</div>→<div class="box vp">GDN 层</div>→<div class="box vp">GDN 层</div>→<div class="box pe">全注意力</div></div>
+<small>每层还包含前馈网络，图中省略。</small></div>
+<p>单层优化收益会在多层累积。本次测量覆盖输入投影到输出投影，不含独立预归一化和跨 rank 通信。</p></div>
+<div><div class="row"><div><strong class="big">18.17×</strong><small>首末版本耗时比</small></div><div><strong class="num">−94.50%</strong><small>单层延迟变化</small></div></div>
+<table style="margin-top:28px"><tr><th>单层指标<th>初始版本<th>采用版 A</tr><tr><td>Cycles<td>1,281,701<td>70,542</tr><tr><td>延迟<td>3,204.25 μs<td>176.36 μs</tr><tr><td>Kernel 启动次数<td>3<td>1</tr><tr><td>State / 输出<td>FP32 / BF16<td>FP32 / BF16</tr></table>
+<div class="note">按 24 层折算，GDN 合计约 <strong>4.23 ms / 步</strong>。整模型延迟仍需单独实测。</div></div></div>
+</section>
+<section data-topic="计算原理、数据流与规模">
+<h1>GDN 每步更新 64 个 State 矩阵，读写合计 <em>8 MiB</em></h1>
+<p>8 个请求各生成 1 个 token。每个请求的 8 个 V head 两两共享 Q/K，先用 K、V 修正状态，再用 Q 查询更新后的状态。</p>
+<svg id="flow" viewBox="0 0 1448 466" role="img" aria-label="投影产生 QKV、A、B 和 Z。QKV 卷积后结合门控更新状态，读出结果经归一化与激活后的 Z 相乘，最后输出投影。"></svg>
+<div class="features">
+<div class="pe"><b>PE · 输入与输出投影</b>每核输入分 4 组，输出负责 2048 列。<br>每组输入 [2×4096] × [4096×1664]。</div>
+<div class="vp"><b>VP · 每核四路并行</b>卷积融合最近 3 步历史与当前输入。<br>g 控制衰减，β 控制修正幅度。</div>
+<div class="mem"><b>LD / ST · 每核读 2 MiB、写 2 MiB</b>每核负责 32 个矩阵，每个 64 KiB。<br>单核 SRAM 约 512 KiB，需按 head 分批处理。</div>
+</div>
+</section>
+<section data-topic="数据布局 01A · Packed 数据布局">
+<h1>同样写回 48 KiB 卷积历史，如何减少等待？</h1>
+<p>初始版本中，卷积与 State 更新占单层耗时的 <strong>97.95%</strong>。从慢核的写回指令入手，先看数据在内存里怎么排。</p>
+<div class="grid" style="grid-template-columns: 52% 1fr;gap:40px">
+<div><h2>卷积历史 · 把同一 tap 的通道排在一起</h2>
+<svg id="history" viewBox="0 0 740 193" role="img" aria-label="四个通道更新后的物理排列。原布局每通道有两个旧值和一个新值，重排后同一时刻的值连续。"></svg>
+<p class="small">每个通道保留 H1、H2 并追加 X。原来每隔 6 B 分写 4 B 和 2 B。按 tap 存放后，每核 1024 个通道连续，每个请求写 3 笔，每笔 2 KiB。</p>
+<table><tr><th>Core 1 · 8 个请求<th>初始版<th>Packed 初版</tr>
+<tr><td>历史逻辑写回量<td>48 KiB<td>48 KiB</tr>
+<tr><td>历史写回指令数<td>192<td>24</tr>
+<tr><td>ST 执行区间并集（cycles）<td>1,143,038<td>2,472</tr></table>
+</div>
+<div class="panel"><h2>递归 State · 让 K 成为连续维度</h2>
+<svg id="matrix" viewBox="0 0 790 215" role="img" aria-label="KV 布局中沿列跨步取 K，VK 布局中沿行连续取 K"></svg>
+<h3>估计和查询都要沿 K 求和</h3>
+<p>固定一个 V 分量，沿 K 读 128 个 FP32 元素。恢复检查点时把 KV 转成 VK，相邻元素的地址间隔从 <strong>512 B 缩到 4 B</strong>。</p>
+<div class="rule"></div>
+<p class="small">VP 可沿连续行做乘法与归约。每个 head 仍读写完整的 64 KiB State，精度保持 FP32。</p>
+</div></div>
+</section>
+<section data-topic="数据布局 01B · 配对 head 与融合">
+<h1>两个 V head 共用 Q/K，各自更新一份 State</h1>
+<p>旧版已经复用 Q/K。Packed 初版把两个 head 的计算显式展开，让编译器可以交错安排两条独立的计算链。</p>
+<div class="grid" style="grid-template-columns: 35% 1fr;gap:44px">
+<div><h2>4 组 Q/K 对应 8 个 V head</h2>
+<table><tr><th>物理核<th>共享输入<th>配对计算</tr>
+<tr style="background:#cff3e9"><td>Core 0<td>Q0 / K0<td>V0、V1</tr>
+<tr><td>Core 0<td>Q1 / K1<td>V2、V3</tr>
+<tr><td>Core 1<td>Q2 / K2<td>V4、V5</tr>
+<tr><td>Core 1<td>Q3 / K3<td>V6、V7</tr></table>
+<h3>DV64 → DV128</h3><p>每个 head 从两块 128 × 64 改为一整块 128 × 128。每核每步处理的 State 块从 <strong>64 块减至 32 块</strong>，减少循环和地址准备。</p>
+</div>
+<div class="panel"><h2>以 Core 0 的第一对为例</h2>
+<svg id="pair" viewBox="0 0 840 208" role="img" aria-label="V0 和 V1 分别使用自己的状态和门控，共享 K0 执行估计与更新，再用 Q0 查询。"></svg>
+<p class="small">每条链内部按箭头顺序执行。第二条链的估计可以在第一条链的修正前发起。两份 State 分开存放，大块乘法和归约使用 4 路 VP。</p>
+<div class="rule" style="margin:16px 0"></div>
+<h3 style="margin:0 0 5px">Kernel Fusion · 三次启动合为一次</h3>
+<p class="small">输入投影、卷积与 State、门控归一化和输出投影在同一次双核调用中完成。归一化直接消费 SRAM 中的 BF16 结果。</p>
+</div></div>
+<div class="note row"><strong class="num">1,281,701 → 116,925 cycles</strong><b>阶段综合加速比　<strong>10.96×</strong></b></div>
+</section>
+<section class="bank" data-topic="存储访问 02 · Bank Padding">
+<h1>让四路 VP 错开访问 SRAM，减少等待</h1>
+<div class="row"><p>VP 有效指令仍为 728 条，整核节省 <strong>32,925 cycles</strong>。</p><strong class="num">116,925 → 84,000　·　1.39×</strong></div>
+<div class="grid"><div><h2>为什么每行多留 16 B 就能错开？</h2>
+<p>SRAM 有 128 个 Bank，每 16 B 换一个 Bank，地址每隔 2,048 B 回到同一 Bank。假设四路 VP 各处理 32 行，起始地址对齐到 Bank 0。</p>
+<svg id="banks" viewBox="0 0 780 275" role="img" aria-label="每次读取128字节。原来四路都访问Bank 0到7，填充后分别从0、32、64和96开始。"></svg>
+<div class="note">每行仍计算 128 个 FP32 元素。行距从 512 B 增至 528 B，跨 32 行就多出 512 B，恰好错开 <strong>32 个 Bank</strong>。</div>
+</div><div class="panel"><h2>编译器调整物理行距</h2>
+<p>编译器按 VP 切分方式选择缓冲区填充，逻辑形状不变。</p>
+<h3>Core 1 实测　<small style="display:inline">单位为 cycles</small></h3>
+<table><tr><th>VP 指标<th>开启前<th>开启后</tr>
+<tr><td>忙碌时间并集<td>60,352<td>55,147</tr></table>
+<h3>内部空闲减少 <strong>53.6%</strong></h3><div id="idle"></div>
+<p style="margin-top:20px">地址复用也会变化，空闲降幅不能全部归因于 Bank 冲突。</p>
+</div></div></section>
+<section class="pipe" data-topic="执行流水 03A · PE 预投影">
+<h1>VP 更新当前组 State，PE 提前算下一组输入</h1>
+<div class="row"><p>把 8 行拆成 4 组，每组 2 行。输入投影可提前，输出投影按组提交。</p><strong class="num">84,000 → 81,698　·　−2.74%</strong></div>
+<div class="grid"><div><h2>从整批等待到分组并行</h2>
+<svg id="pipeline" viewBox="0 0 780 282" role="img" aria-label="整批执行时PE等待VP完成八行。分组后第二组输入投影与第一组State更新重叠。"></svg>
+<h3>为什么下一组可以先算？</h3>
+<p>下一组投影只依赖输入和权重。PE 先做矩阵乘，VP 处理当前组 State 后再发布下一组数据。重复 slot 仍按行序更新。</p>
+</div><div class="panel"><h2>Core 1 的执行记录</h2>
+<table><tr><th>指标<th>整批<th>分组</tr>
+<tr><td>PE 指令数<td>2<td>8</tr><tr><td>PE 最长空档<td>71,977<td>16,919</tr><tr><td>PE 累计空闲<td>71,977<td>63,986</tr><tr><td>PE 与 State VP 重叠<td>0<td>7,540</tr><tr><td>PE 忙碌时间并集<td>9,936<td>16,488</tr></table>
+<h3>整核净省 <strong>2,302 cycles</strong></h3>
+<p>分组让 PE 和 VP 有更多机会并行。小矩阵分批投影也增加了 PE 工作时间，抵消了部分收益。</p>
+</div></div>
+<div class="note row"><span>后续局部优化（略）</span><b>81,698 → 80,149 cycles　·　另省 1,549 cycles</b></div>
+</section>
+<section data-topic="执行流水 03B · PE/VP 关键路径">
+<h1>提前启动输出投影，缩短最后一组的等待</h1>
+<div class="row"><p>多轮优化累计节省 9,607 cycles。右图单独对比末次 State 写回的排程。</p><strong class="num">80,149 → 70,542　·　1.14×</strong></div>
+<div class="grid" style="grid-template-columns: 33% 1fr;gap:38px;margin-top:24px">
+<div><h2>单层耗时演进</h2><table class="small"><tr><th>主要改动<th>Cycles</tr>
+<tr><td>提前发布、减少同步和写回<td>77,188</tr><tr><td>简化 slot 判断<td>74,957</tr><tr><td>调整 PE 映射<td>73,653</tr><tr><td>预取操作数、调整 VP 数量<td>73,008</tr><tr><td>提前投影第 5、6 行<td>71,814</tr><tr><td>预取首个 tap、合并检查<td>71,365</tr><tr><td>跨 head 延后缩放<td>71,100</tr><tr><td>分块写回末个 State<td>70,642</tr><tr><td>恢复逐 head 缩放并融合 BF16 转换<td>70,542</tr></table></div>
+<div><h3 style="margin-top:0">①　先投影已就绪的第 5、6 行</h3><p>第 5、6 行门控完成，PE 就能做输出投影，VP 同时处理第 7、8 行。连同提前准备 slot 索引，这一步节省 <strong>1,194 cycles</strong>。</p>
+<h3>②　把最后 64 KiB State 写回拆成两笔</h3><p>同步前先写一半，提前交付门控结果。另一半在 PE 投影期间写完，排在输出写回之前。</p>
+<svg id="trace" viewBox="0 0 920 284" role="img" aria-label="慢核原生时序对比，末输出 PE 由 70113 提前到 69655，和第二笔 State 写回重叠 593 cycles"></svg>
+<div class="note" style="margin-top:6px">第二笔写回与 PE 重叠 <strong>593 cycles</strong>。PE 耗时不变，整核提前 <strong>458 cycles</strong> 完成。</div>
+</div></div></section>
+<section class="lessons" data-topic="优化总结 · 可复用的经验">
+<h1>优化下一个算子时，先问四个问题</h1>
+<table>
+<thead><tr><th>排查顺序</th><th>可复用的方法</th><th>GDN 实验结果</th></tr></thead>
+<tbody>
+<tr><td><strong>01</strong>时间主要花在哪里？</td><td>先查非连续访存、重复计算和中间结果写回，再考虑局部指令优化。</td><td>数据布局、配对计算和融合贡献了首末版本总降幅的 <strong>96.2%</strong>。</td></tr>
+<tr><td><strong>02</strong>硬件在哪里等待？</td><td>结合 VP 切分和物理行距，检查并行访问是否集中在同一组 Bank。</td><td>启用 Padding 后，VP 有效指令仍为 728 条，整核耗时降低 <strong>28.16%</strong>。</td></tr>
+<tr><td><strong>03</strong>哪些任务能提前？</td><td>从慢核最后一笔输出倒查依赖，让独立的计算与写回并行。</td><td>拆分末次 State 写回后，每核多 1 条 ST，整核节省 <strong>458 cycles</strong>。</td></tr>
+<tr><td><strong>04</strong>整核真的更快吗？</td><td>固定输入和工具链，核对输出与状态，再比较两版的慢核耗时。</td><td>Delta 全用 4VP 后，空泡减少 198 cycles，整核却<strong class="cost">多用 267 cycles</strong>。</td></tr>
+</tbody></table>
+<h2>每轮实验只验证一个假设</h2>
+<div class="flow"><div class="box pe">建立基线</div>→<div class="box">分析 Trace</div>→<div class="box">定位瓶颈</div>→<div class="box">实施优化</div>→<div class="box vp">验证正确性</div>→<div class="box vp">性能验收</div>→<div class="box pe">下一轮迭代</div></div>
+</section>
+<section class="dark nextSteps" data-topic="下一阶段优化方向">
+<h1>从 70,542 cycles 出发，优先追踪卷积首 tap</h1>
+<p>采用版 A　/　Core 0 为 70,433 cycles　/　Core 1 为 70,542 cycles　/　以两核中较晚完成的时间计</p>
+<div class="grid" style="grid-template-columns: 51% 1fr;gap:64px">
+<div><h2>慢核 State 窗口内，四路 VP 同时空闲 <strong>8,985</strong> cycles</h2>
+<div id="gap"></div>
+<small style="margin-top:24px">按空档结束后首个 VP 任务分类，另计窗口末尾。需进一步核对哪些等待落在关键路径上。</small>
+</div><div class="panel"><h2>下一轮实验按依赖顺序排查</h2>
+<h3><strong>P0</strong>　跨行卷积流水</h3><p>追踪 6 处首 tap 等待，检查历史写回与下一行加载的依赖，保留重复 slot 的更新顺序。</p>
+<h3><strong>P1</strong>　归约与 BF16 转换</h3><p>核对 32 次归约结果交接，评估能否减少等待，同时保留原有舍入位置。</p>
+<h3><strong>P2</strong>　State 写回与 SRAM 复用</h3><p>对照 ST 完成和下一笔 LD 的地址，检查缓冲区何时能安全复用。</p></div></div>
+<div class="note"><strong>目标　先突破 70K，再评估 68K</strong>　　同一输入和工具链下，核对整核耗时、输出、FP32 State 和 BF16 卷积历史。</div>
+</section>
+<nav aria-label="演示控制"><button id="prev" aria-label="上一页">←</button><span></span><button id="next" aria-label="下一页">→</button><button id="toc">目录</button><button id="full">全屏</button><button id="print">打印</button></nav>
+<aside hidden id="menu"><div><h2>汇报目录</h2></div></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id), slides=Array.from(document.querySelectorAll('section')), nav=document.querySelector('nav');
+const notes=['首末版本采用不同历史状态输入，18.17× 为里程碑耗时比。数据来自本地 C++ CycleSim。','TP4 单 rank，8 个不同的有效 slot。图中容量按张量分别计算，8 MiB 仅含 State 的逻辑读写。','CycleSim · Core 1 · 按源码定位历史 ST 后取时间并集，含等待。区间差值不能直接折算为整核收益。','BS8 单层实测 · 布局、配对计算和融合共同节省 1,164,776 cycles，占首末降幅约 96.2%。','左图为 128 × 128 FP32 分块示例，每次访问 128 B。右侧统计范围为首末 VP 指令之间。','左图仅示意依赖关系，省略部分发布和同步。右表除指令数外均为 cycles。','CycleSim 原生记录重绘　·　Core 1　·　历史长度 261,120　·　仅展示末段关键指令','96.2% 按首末里程碑计算。其余数据来自各轮对照实验，收益不可直接相加。','采用版 A　·　历史长度 524,288　·　Core 1 State 窗口 [5,472, 70,147)'];
+const rect=(x,y,w,h,c,r=8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',
+txt=(x,y,t,size=22,anchor='middle',color='#102b40')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" style="font-size:'+size+'px;fill:'+color+'">'+t+'</text>',
+line=(d,end=false,c='#688497')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2.5" '+(end?'marker-end="url(#arrow)"':'')+'/>',
+node=(x,y,w,t,c='#cff3e9',h=60)=>rect(x,y,w,h,c)+txt(x+w/2,y+h/2+8,t);
+let flow='<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#688497"/></marker></defs>';
+for(let d of ['M104 185V214','M195 245H221V109H267','M221 245H267','M221 245V365H267','M221 365V440H1062V396','M424 109H462','M596 109H692V208','M424 245H604','M424 365H692V282','M780 245H833','M975 245H1031','M1062 335V278','M1093 245H1139','M1293 245H1321','M313 52V78','M390 79V53','M769 144V171H723V209','M759 209V187H855V144'])flow+=line(d,true);
+let pe='#d9ebff',mem='#fbe7c8';
+flow+=node(13,125,182,'Hidden',pe)+node(13,215,182,'输入投影',pe)+node(267,79,157,'卷积 + SiLU')+node(462,79,134,'Q/K 归一化')+node(267,0,157,'卷积历史',mem,50)+node(267,215,157,'衰减门 g')+node(267,335,157,'更新门 β')+node(605,210,175,'更新并查询',undefined,70)+node(727,81,175,'FP32 State',mem)+node(834,215,141,'RMSNorm')+node(1032,215,60,'×')+node(992,335,140,'SiLU')+node(1140,215,153,'输出投影',pe)+node(1322,215,121,'输出',pe);
+flow+=line('M442 109V185H618V208',true)+txt(455,169,'V  8×8×128 · 16 KiB',19,'start')+txt(240,95,'QKV',18)+txt(242,232,'A')+txt(242,353,'B')+txt(250,425,'Z  8×8×128 · BF16 · 16 KiB',20,'start')+txt(650,96,'Q、K',18)+txt(104,113,'8 × 4096',19)+txt(1382,203,'8 × 4096',19)+txt(900,188,'按 head',19)+txt(440,33,'8×2048×3 · BF16 · 96 KiB',20,'start');
+flow+=txt(920,103,'8×8×128×128 · 4 MiB',23,'start')+txt(920,135,'8 个请求 × 8 个 V head',20,'start');
+flow+=txt(726,66,'Q / K 各 8×4×128 · 8 KiB',20,'end')+txt(104,95,'BF16 · 64 KiB',18);
+flow+=txt(510,231,'8×8 · FP32',19)+txt(510,350,'8×8 · FP32',19)+txt(1380,179,'BF16 · 64 KiB',18);
+flow+=txt(1165,375,'Z 经 SiLU 后调制归一化结果',20,'start');
+$('flow').innerHTML=flow;
+let historyDiagram='';
+for(let row=0;row<2;row++){
+const y=row*94,span=row?4:3;
+historyDiagram+=txt(4,y+22,row?'Tap-major · 按时间分平面':'Channel-major · 按通道交错',22,'start');
+for(let i=0;i<12;i++){
+const t=row?Math.floor(i/4):i%3,x=4+i*57+Math.floor(i/span)*15;
+historyDiagram+=rect(x,y+35,54,43,['#dae9f9','#b8d7f6','#a1ead9'][t],5)+txt(x+27,y+64,['H1','H2','X'][t],21);
+}}
+$('history').innerHTML=historyDiagram;
+let pairs=txt(91,24,'独立输入',21)+txt(286,24,'共享 K0',21)+txt(451,24,'各自的 β',21)+txt(616,24,'共享 K0',21)+txt(781,24,'共享 Q0',21);
+for(let i=0;i<2;i++){
+const y=42+i*86;
+pairs+=node(0,y,182,'V'+i+'、g'+i+'、State '+i,mem);
+['估计','修正','更新','查询'].forEach((label,j)=>{
+const x=228+165*j;
+pairs+=txt(x-23,y+38,'→',24)+node(x,y,116,label+i,j===1?mem:'#cff3e9');
+});
+}
+$('pair').innerHTML=pairs;
+let matrix=txt(395,110,'→',42);
+for(let i=0;i<2;i++){
+let x=34+i*437;
+matrix+=txt(x+142,26,i?'VK · 每次前进 1 个元素':'KV · 每次跨 128 个元素');
+for(let a=0;a<5;a++)for(let b=0;b<8;b++)matrix+=rect(x+b*36,44+a*25,32,21,(i?a:b)===2?(i?'#0cad92':'#e29942'):'#c1d4df',3);
+matrix+=txt(x+142,201,i?'沿行读取 K →':'沿列读取 K ↓',21);
+}
+$('matrix').innerHTML=matrix;
+let bankDiagram='';
+for(const [j,label] of ['行距 512 B','行距 528 B'].entries()){
+ const x=76+j*391;
+ bankDiagram+=txt(x+140,38,label,24);
+ for(let k=0;k<4;k++){
+  const y=61+45*k, start=j*k*32;
+  bankDiagram+=txt(x-12,y+23,'VP '+k,19,'end')+rect(x,y,300,32,'#dde7ed',4)+rect(x+start*300/128,y,300/16,32,j?'#00896e':'#bd641b',3)+txt(x+start*300/128+(start>80?-9:28),y+23,start+'–'+(start+7),18,start>80?'end':'start');
+ }
+ bankDiagram+=txt(x+150,266,j?'四路访问不同的 Bank':'四路竞争同一组 Bank',21);
+}
+$('banks').innerHTML=bankDiagram;
+$('pipeline').innerHTML=txt(0,26,'整批执行',22,'start')+txt(768,26,'时间 →',19,'end')+
+node(0,43,168,'PE 输入 8 行',pe,49)+node(174,43,420,'VP 处理 8 行',undefined,49)+node(600,43,168,'PE 输出 8 行',pe,49)+
+txt(0,138,'分组执行 · 以首组为例',22,'start')+
+txt(0,189,'PE',21,'start')+txt(0,249,'VP',21,'start')+
+node(50,155,159,'输入 1–2 行',pe,50)+node(216,155,174,'输入 3–4 行',pe,50)+node(397,155,190,'等待首组就绪','#e6eef3',50)+node(594,155,174,'输出 1–2 行',pe,50)+
+node(216,215,371,'更新 1–2 行 State 并完成门控',undefined,50);
+function bars(id,data){$(id).innerHTML=data.map(([k,n],i)=>'<div class="row small" style="margin:10px 0 4px"><span>'+k+'</span><b>'+n.toLocaleString('en-US')+(id==='gap'?'　'+(100*n/8985).toFixed(1)+'%':'')+'</b></div><div class="bar" style="height:10px"><b style="width:'+100*n/data[0][1]+'%;background:'+(id==='gap'?(i===6?'#7794a7':i<3?'#52d9bb':'#64a8ed'):i?'#0aa88b':'#859eae')+'"></b></div>').join('')}
+bars('idle',[['启用前',52339],['启用后',24289]]);
+bars('gap',[['下一行卷积首 tap',2558],['归约后缩放与 BF16 转换',1280],['State 窗口末尾',1097],['PWLF 激活',592],['Delta 计算',560],['Gate softplus',504],['其他转换、归一化与交接',2394]]);
+const X=t=>150+(t-68300)*.26;
+let chart=rect(0,0,920,284,'#e6eef3');
+for(let t of [68500,69000,69500,70000,70500,71000])chart+=line('M'+X(t)+' 36v217',false,'#d0dfe6')+txt(X(t),26,t.toLocaleString('en-US'),17);
+chart+=txt(17,26,'Core 1 · cycles',17,'start')+txt(17,65,'原版 71,100',19,'start')+txt(17,178,'分块 70,642',19,'start')+rect(X(69655),149,593*.26,97,'#a3e5d4',0);
+for(let [a,b,y,name,pc] of [[68372,69805,45,'64 KiB','11f30'],[70113,70743,84,'PE','15e68'],[70776,71098,84,'输出','15f18'],[68372,69170,158,'32 KiB','11f40'],[69450,70248,158,'32 KiB','12658'],[69655,70285,197,'PE','125e8'],[70318,70640,197,'输出','12710']]){
+chart+='<g><title>0x'+pc+' · '+a+' – '+b+' cycles</title>'+rect(X(a),y,X(b)-X(a),33,name==='PE'?'#236ebe':name==='输出'?'#52667c':'#007961',4)+txt(X((a+b)/2),y+23,name,18,'middle','white')+'</g>'}
+$('trace').innerHTML=chart+txt(17,107,'输出 PE / ST',17,'start')+txt(17,220,'输出 PE / ST',17,'start')+txt(17,270,'绿色为 State 写回，蓝色为输出 PE，灰色为输出 ST',17,'start')+txt(X(69951),266,'重叠 593',18);
+let page=0;
+slides.forEach((s,i)=>{
+s.insertAdjacentHTML('afterbegin','<header><b>ZEUS3　/　GDN DECODE</b><span>'+s.dataset.topic+'</span></header>');
+s.insertAdjacentHTML('beforeend','<footer>'+notes[i]+'</footer>');
+let b=document.createElement('button');b.textContent='0'+(i+1)+'　'+s.dataset.topic;b.onclick=()=>show(i);$('menu').firstChild.appendChild(b)});
+function show(i){
+page=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('on',page===j));$('menu').hidden=true;
+nav.classList.toggle('light',slides[page].classList.contains('dark'));nav.querySelector('span').textContent='0'+(page+1)+' / '+String(slides.length).padStart(2,'0');$('prev').disabled=!page;$('next').disabled=page===slides.length-1;
+if(location.hash!=='#'+(page+1))location.hash=page+1}
+function fit(){document.documentElement.style.setProperty('--s',Math.min(innerWidth/1600,innerHeight/900))}
+onresize=fit;fit();onhashchange=()=>show((parseInt(location.hash.slice(1))||1)-1);onhashchange();
+$('prev').onclick=()=>show(page-1);$('next').onclick=()=>show(page+1);$('toc').onclick=()=>$('menu').hidden=false;
+$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').hidden=true};
+$('print').onclick=()=>window.print();
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){alert('请使用浏览器全屏功能或按 F11')}};
+document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'退出全屏':'全屏';
+document.onkeydown=e=>{
+if(e.altKey||e.ctrlKey||e.metaKey)return;
+if(e.key==='Escape')$('menu').hidden=true;
+if(!$('menu').hidden)return;
+if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();show(page+1)}
+if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))show(page-1);
+if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);if(e.key==='f')$('full').click()};
+let start;document.ontouchstart=e=>start=e.touches[0].clientX;document.ontouchend=e=>{let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>65&&$('menu').hidden)show(page-Math.sign(dx))};
+</script></html>
