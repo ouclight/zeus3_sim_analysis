@@ -1,0 +1,194 @@
+=== p1_mix r20261217_164019_8e520fdd ===
+ordinary placement
+[l2-alloc] addr=1024 size=16384 alloc=16384 life=[48,62) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=fresh
+[l2-alloc] addr=17408 size=13312 alloc=13312 life=[56,179) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=fresh
+[l2-alloc] addr=3872 size=6656 alloc=6656 life=[115,136) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=12064 size=16384 alloc=16384 life=[234,248) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=28448 size=13312 alloc=13312 life=[242,786) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse
+[l2-alloc] addr=16160 size=6656 alloc=6656 life=[727,749) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=16160 size=16384 alloc=16384 life=[1250,1264) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=32544 size=13312 alloc=13312 life=[1258,1789) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse
+[l2-alloc] addr=16160 size=4096 alloc=4096 life=[1277,2210) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=reuse
+[l2-alloc] addr=20256 size=6656 alloc=6656 life=[1729,1752) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=16160 size=16384 alloc=16384 life=[2252,2266) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=32544 size=13312 alloc=13312 life=[2260,2793) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse
+[l2-alloc] addr=16160 size=4096 alloc=4096 life=[2279,3239) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=reuse
+[l2-alloc] addr=20256 size=6656 alloc=6656 life=[2731,2754) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=16160 size=4096 alloc=4096 life=[3291,5074) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=reuse
+[l2-alloc] addr=20256 size=4096 alloc=4096 life=[3303,3317) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=20256 size=4096 alloc=4096 life=[4167,4181) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=20256 size=4096 alloc=4096 life=[5050,5064) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+final placement
+[l2-alloc] addr=1024 size=16384 alloc=16384 life=[48,62) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=fresh
+[l2-alloc] addr=17408 size=13312 alloc=13312 life=[56,179) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=fresh
+[l2-alloc] addr=3872 size=6656 alloc=6656 life=[115,136) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=12064 size=16384 alloc=16384 life=[234,248) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=28448 size=13312 alloc=13312 life=[242,786) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse
+[l2-alloc] addr=500992 size=6656 alloc=6656 life=[727,749) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay fresh)
+[l2-alloc] addr=477952 size=16384 alloc=16384 life=[1250,1264) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay reuse)
+[l2-alloc] addr=32544 size=13312 alloc=13312 life=[1258,1789) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse(inflight ST->PE)
+[l2-alloc] addr=509696 size=4096 alloc=4096 life=[1277,2210) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=moved(incremental-replay fresh)
+[l2-alloc] addr=477952 size=6656 alloc=6656 life=[1729,1752) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay reuse)
+[l2-alloc] addr=480928 size=16384 alloc=16384 life=[2252,2266) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay reuse)
+[l2-alloc] addr=32544 size=13312 alloc=13312 life=[2260,2793) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse(inflight ST->PE)
+[l2-alloc] addr=498080 size=4096 alloc=4096 life=[2279,3239) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=moved(incremental-replay reuse)
+[l2-alloc] addr=480928 size=6656 alloc=6656 life=[2731,2754) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay reuse)
+[l2-alloc] addr=488592 size=4096 alloc=4096 life=[3291,5074) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=moved(incremental-replay reuse)
+[l2-alloc] addr=20256 size=4096 alloc=4096 life=[3303,3317) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=492688 size=4096 alloc=4096 life=[4167,4181) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay reuse)
+[l2-alloc] addr=492688 size=4096 alloc=4096 life=[5050,5064) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay reuse)
+InjectSync
+op#19 block=^21 unit=PE name=zeus_low.pe_compute read_sram=477952+16384 write_sram=32544+13312
+op#8 block=^22 unit=VP name=zeus_low.vp_compute read_sram=471808+2048,3872+2048 write_sram=513792+4096
+op#16 block=^22 unit=VP name=zeus_low.vp_compute read_sram=471808+2048,3872+2048 write_sram=513792+4096
+op#30 block=^22 unit=VP name=zeus_low.vp_compute read_sram=473856+2048,5920+2048 write_sram=24352+4096
+op#52 block=^22 unit=VP name=zeus_low.vp_compute read_sram=475904+2048,7968+2048 write_sram=28448+4096
+op#16 block=^27 unit=VP name=zeus_low.vp_compute read_sram=32544+13312 write_sram=477952+6656
+op#561 block=^28 unit=VP name=zeus_low.vp_compute read_sram=513792+2048,471968+2048 write_sram=22304+1024
+op#564 block=^28 unit=ST name=zeus_low.dma_store read_sram=22304+1024 write_sram=-
+op#19 block=^33 unit=PE name=zeus_low.pe_compute read_sram=480928+16384 write_sram=32544+13312
+op#8 block=^34 unit=VP name=zeus_low.vp_compute read_sram=474784+2048,3872+2048 write_sram=502176+4096
+op#16 block=^34 unit=VP name=zeus_low.vp_compute read_sram=474784+2048,3872+2048 write_sram=502176+4096
+op#30 block=^34 unit=VP name=zeus_low.vp_compute read_sram=476832+2048,5920+2048 write_sram=24352+4096
+op#52 block=^34 unit=VP name=zeus_low.vp_compute read_sram=478880+2048,7968+2048 write_sram=28448+4096
+op#16 block=^39 unit=VP name=zeus_low.vp_compute read_sram=32544+13312 write_sram=480928+6656
+op#84 block=^39 unit=PE name=zeus_low.pe_compute read_sram=20256+8192 write_sram=28448+16384
+token#107 region#11 channel=VP->PE send=^16:op#340(VP)@96 recv=arm-end(region#11)@1
+token#108 region#11 channel=ST->PE send=^16:op#299(ST)@5 recv=arm-end(region#11)@1
+token#213 region#19 channel=VP->PE send=^28:op#343(VP)@96 recv=arm-end(region#19)@1
+token#214 region#19 channel=ST->PE send=^28:op#302(ST)@5 recv=arm-end(region#19)@1
+token#562 region#0 channel=LD->PE send=^21:op#16(LD)@55 recv=^21:op#19(PE)@32
+token#563 region#0 channel=LD->PE send=^33:op#16(LD)@83 recv=^33:op#19(PE)@50
+token#606 region#0 channel=PE->VP send=^21:op#19(PE)@32 recv=^27:op#16(VP)@99
+token#607 region#0 channel=PE->VP send=^33:op#19(PE)@50 recv=^39:op#16(VP)@142
+token#610 region#0 channel=LD->ST send=^21:op#33(LD)@57 recv=entry(region#15)@34 hoisted
+token#611 region#0 channel=LD->ST send=^33:op#33(LD)@85 recv=entry(region#23)@53 hoisted
+Trace: unit serial start done recv_mask send_mask source_lines
+VP 2436 21109 21208 128 0 [3461, 3619, 3932]
+VP 2460 21180 21255 0 0 [3462, 3619, 3932]
+VP 2484 21196 21271 0 0 [3463, 3619, 3932]
+VP 2508 21215 21290 0 0 [3464, 3619, 3932]
+VP 3305 28318 28407 4 0 [3780, 3947, 4047]
+VP 3439 29367 29442 0 0 [3461, 3619, 3932]
+VP 3463 29446 29521 0 0 [3462, 3619, 3932]
+VP 3487 29462 29537 0 0 [3463, 3619, 3932]
+VP 3512 29481 29556 0 0 [3464, 3619, 3932]
+VP 4399 37458 37533 128 0 [3461, 3619, 3932]
+VP 4423 37540 37615 0 0 [3462, 3619, 3932]
+VP 4447 37556 37631 0 0 [3463, 3619, 3932]
+VP 4471 37575 37650 0 0 [3464, 3619, 3932]
+VP 5268 44678 44767 4 0 [3780, 3947, 4047]
+PE 2372 21048 23302 128 1 [3772, 3886, 4047]
+PE 4335 35554 37808 128 1 [3772, 3886, 4047]
+LD 2362 20725 21020 0 4 [3770, 3886, 4047]
+LD 4325 35231 35526 0 4 [3770, 3886, 4047]
+=== hybrid_g r20261219_114824_7ee9f16c ===
+ordinary placement
+[l2-alloc] addr=1024 size=16384 alloc=16384 life=[50,71) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=fresh
+[l2-alloc] addr=17408 size=5120 alloc=5120 life=[58,1207) shape=[1, 1, 2, 640] allocLoop=0 deallocLoop=0 def=memref.subview place=fresh
+[l2-alloc] addr=22528 size=4096 alloc=4096 life=[65,1206) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=fresh
+[l2-alloc] addr=26624 size=16384 alloc=16384 life=[220,234) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=fresh
+[l2-alloc] addr=43008 size=13312 alloc=13312 life=[228,779) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=fresh
+[l2-alloc] addr=26624 size=6656 alloc=6656 life=[719,742) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=16160 size=16384 alloc=16384 life=[1247,1261) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=32544 size=13312 alloc=13312 life=[1255,1786) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse
+[l2-alloc] addr=16160 size=4096 alloc=4096 life=[1274,2207) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=reuse
+[l2-alloc] addr=20256 size=6656 alloc=6656 life=[1726,1749) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=16160 size=16384 alloc=16384 life=[2249,2263) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=32544 size=13312 alloc=13312 life=[2257,2790) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse
+[l2-alloc] addr=16160 size=4096 alloc=4096 life=[2276,3236) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=reuse
+[l2-alloc] addr=20256 size=6656 alloc=6656 life=[2728,2751) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=16160 size=4096 alloc=4096 life=[3288,5071) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=reuse
+[l2-alloc] addr=20256 size=4096 alloc=4096 life=[3300,3314) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=20256 size=4096 alloc=4096 life=[4164,4178) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=20256 size=4096 alloc=4096 life=[5047,5061) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+final placement
+[l2-alloc] addr=1024 size=16384 alloc=16384 life=[50,71) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=fresh
+[l2-alloc] addr=17408 size=5120 alloc=5120 life=[58,1207) shape=[1, 1, 2, 640] allocLoop=0 deallocLoop=0 def=memref.subview place=fresh
+[l2-alloc] addr=22528 size=4096 alloc=4096 life=[65,1206) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=fresh
+[l2-alloc] addr=26624 size=16384 alloc=16384 life=[220,234) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=fresh
+[l2-alloc] addr=43008 size=13312 alloc=13312 life=[228,779) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=fresh
+[l2-alloc] addr=26624 size=6656 alloc=6656 life=[719,742) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=16160 size=16384 alloc=16384 life=[1247,1261) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse(inflight ST->LD)
+[l2-alloc] addr=32544 size=13312 alloc=13312 life=[1255,1786) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse(inflight VP->PE)
+[l2-alloc] addr=507360 size=4096 alloc=4096 life=[1274,2207) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=moved(incremental-replay reuse)
+[l2-alloc] addr=20256 size=6656 alloc=6656 life=[1726,1749) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse(inflight VP->VP)
+[l2-alloc] addr=16160 size=16384 alloc=16384 life=[2249,2263) shape=[1, 1, 2, 4096] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse(inflight ST->LD)
+[l2-alloc] addr=32544 size=13312 alloc=13312 life=[2257,2790) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.subview place=reuse(inflight ST->PE)
+[l2-alloc] addr=497280 size=4096 alloc=4096 life=[2276,3236) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=moved(incremental-replay reuse)
+[l2-alloc] addr=20256 size=6656 alloc=6656 life=[2728,2751) shape=[1, 1, 2, 1664] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse(inflight VP->VP)
+[l2-alloc] addr=16160 size=4096 alloc=4096 life=[3288,5071) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.reinterpret_cast place=reuse(inflight VP->LD)
+[l2-alloc] addr=20256 size=4096 alloc=4096 life=[3300,3314) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=reuse
+[l2-alloc] addr=419920 size=4096 alloc=4096 life=[4164,4178) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay reuse)
+[l2-alloc] addr=419920 size=4096 alloc=4096 life=[5047,5061) shape=[1, 1, 2, 1024] allocLoop=0 deallocLoop=0 def=memref.alloc place=moved(incremental-replay reuse)
+InjectSync
+op#565 block=^16 unit=VP name=zeus_low.vp_compute read_sram=419952+2048,497632+2048 write_sram=28672+1024
+op#568 block=^16 unit=ST name=zeus_low.dma_store read_sram=28672+1024 write_sram=-
+op#19 block=^21 unit=PE name=zeus_low.pe_compute read_sram=16160+16384 write_sram=32544+13312
+op#10 block=^22 unit=VP name=zeus_low.vp_compute read_sram=500448+2048,3872+2048 write_sram=511456+4096
+op#32 block=^22 unit=VP name=zeus_low.vp_compute read_sram=502496+2048,5920+2048 write_sram=24352+4096
+op#54 block=^22 unit=VP name=zeus_low.vp_compute read_sram=504544+2048,7968+2048 write_sram=28448+4096
+op#565 block=^22 unit=VP name=zeus_low.vp_compute read_sram=28960+2048,24864+2048 write_sram=31008+1024
+op#568 block=^22 unit=ST name=zeus_low.dma_store read_sram=31008+1024 write_sram=-
+op#16 block=^27 unit=VP name=zeus_low.vp_compute read_sram=32544+13312 write_sram=20256+6656
+op#561 block=^28 unit=VP name=zeus_low.vp_compute read_sram=511456+2048,516576+2048 write_sram=22304+1024
+op#564 block=^28 unit=ST name=zeus_low.dma_store read_sram=22304+1024 write_sram=-
+op#19 block=^33 unit=PE name=zeus_low.pe_compute read_sram=16160+16384 write_sram=32544+13312
+op#10 block=^34 unit=VP name=zeus_low.vp_compute read_sram=490368+2048,3872+2048 write_sram=501376+4096
+op#32 block=^34 unit=VP name=zeus_low.vp_compute read_sram=492416+2048,5920+2048 write_sram=24352+4096
+op#54 block=^34 unit=VP name=zeus_low.vp_compute read_sram=494464+2048,7968+2048 write_sram=28448+4096
+op#565 block=^34 unit=VP name=zeus_low.vp_compute read_sram=28960+2048,24864+2048 write_sram=31008+1024
+op#568 block=^34 unit=ST name=zeus_low.dma_store read_sram=31008+1024 write_sram=-
+op#16 block=^39 unit=VP name=zeus_low.vp_compute read_sram=32544+13312 write_sram=20256+6656
+op#84 block=^39 unit=PE name=zeus_low.pe_compute read_sram=20256+8192 write_sram=28448+16384
+WAW ^16:op#565(VP)->^21:op#16(LD) resource=l2_region#28672+1024 status=ADMIT disposition=lower
+WAR ^16:op#568(ST)->^21:op#16(LD) resource=l2_region#28672+1024 status=ADMIT disposition=lower
+WAR ^21:op#19(PE)->^22:op#27(VP) resource=l2_region#16160+16384 status=ADMIT disposition=lower
+WAR ^21:op#19(PE)->^22:op#49(VP) resource=l2_region#16160+16384 status=ADMIT disposition=lower
+WAW ^28:op#561(VP)->^33:op#16(LD) resource=l2_region#22304+1024 status=ADMIT disposition=lower
+WAR ^28:op#564(ST)->^33:op#16(LD) resource=l2_region#22304+1024 status=ADMIT disposition=lower
+WAR ^33:op#19(PE)->^34:op#27(VP) resource=l2_region#16160+16384 status=ADMIT disposition=lower
+WAR ^33:op#19(PE)->^34:op#49(VP) resource=l2_region#16160+16384 status=ADMIT disposition=lower
+token#101 region#11 channel=VP->LD send=^16:op#565(VP)@172 recv=arm-end(region#11)@7
+token#104 region#11 channel=ST->LD send=^16:op#568(ST)@8 recv=arm-end(region#11)@7
+token#105 region#11 channel=DT->LD send=^16:op#536(DT)@1 recv=arm-end(region#11)@7
+token#106 region#11 channel=ST->PE send=^16:op#302(ST)@5 recv=arm-end(region#11)@1
+token#107 region#11 channel=LD->PE send=^16:op#126(LD)@1 recv=arm-end(region#11)@1
+token#138 region#15 channel=LD->VP send=arm-start(region#15)@0 recv=^22:op#5(VP)@2
+token#161 region#15 channel=PE->VP send=arm-start(region#15)@0 recv=^22:op#27(VP)@7
+token#163 region#15 channel=PE->LD send=arm-start(region#15)@0 recv=^22:op#545(LD)@7
+token#212 region#19 channel=VP->LD send=^28:op#561(VP)@170 recv=arm-end(region#19)@8
+token#215 region#19 channel=ST->LD send=^28:op#564(ST)@8 recv=arm-end(region#19)@8
+token#216 region#19 channel=ST->PE send=^28:op#302(ST)@5 recv=arm-end(region#19)@1
+token#247 region#23 channel=LD->VP send=arm-start(region#23)@0 recv=^34:op#5(VP)@2
+token#270 region#23 channel=PE->VP send=arm-start(region#23)@0 recv=^34:op#27(VP)@7
+token#272 region#23 channel=PE->LD send=arm-start(region#23)@0 recv=^34:op#545(LD)@7
+token#569 region#0 channel=LD->PE send=^21:op#16(LD)@53 recv=^21:op#19(PE)@33
+token#570 region#0 channel=LD->PE send=^33:op#16(LD)@81 recv=^33:op#19(PE)@51
+token#626 region#0 channel=PE->VP send=^21:op#19(PE)@33 recv=entry(region#15)@85 hoisted
+token#627 region#0 channel=PE->VP send=^33:op#19(PE)@51 recv=entry(region#23)@128 hoisted
+token#629 region#0 channel=LD->ST send=^21:op#33(LD)@55 recv=entry(region#15)@32 hoisted
+token#630 region#0 channel=LD->ST send=^33:op#33(LD)@83 recv=entry(region#23)@51 hoisted
+token#631 region#0 channel=PE->LD send=^21:op#19(PE)@33 recv=entry(region#15)@56 hoisted
+token#632 region#0 channel=PE->LD send=^33:op#19(PE)@51 recv=entry(region#23)@84 hoisted
+Trace: unit serial start done recv_mask send_mask source_lines
+VP 2385 22504 22504 4 0 [4216]
+VP 2410 22545 22620 128 0 [3461, 3619, 4130]
+VP 2434 22627 22702 4 0 [3462, 3619, 4130]
+VP 2458 22643 22718 0 0 [3463, 3619, 4130]
+VP 2482 22662 22737 0 0 [3464, 3619, 4130]
+VP 3280 29765 29854 0 0 [3783, 4145, 4168]
+VP 3414 31462 31537 0 0 [3461, 3619, 4130]
+VP 3438 31541 31616 0 0 [3462, 3619, 4130]
+VP 3462 31557 31632 0 0 [3463, 3619, 4130]
+VP 3487 31576 31651 0 0 [3464, 3619, 4130]
+VP 4352 42176 42176 4 0 [4216]
+VP 4377 42217 42292 128 0 [3461, 3619, 4130]
+VP 4401 42299 42374 4 0 [3462, 3619, 4130]
+VP 4425 42315 42390 0 0 [3463, 3619, 4130]
+VP 4449 42334 42409 0 0 [3464, 3619, 4130]
+VP 5247 49437 49526 0 0 [3783, 4145, 4168]
+PE 2342 20246 22500 128 129 [3775, 4088, 4168]
+PE 4309 39918 42172 128 129 [3775, 4088, 4168]
+LD 2332 19923 20218 0 4 [3773, 4088, 4168]
+LD 4299 39595 39890 0 4 [3773, 4088, 4168]
