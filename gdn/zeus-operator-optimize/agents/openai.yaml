@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zeus 算子性能优化"
+  short_description: "从真实双核时序定位算子瓶颈，设计优化对照实验并验证正确性与性能"
+  default_prompt: "请用 $zeus-operator-optimize 分析当前算子的基线和 Trace，定位慢核关键路径，给出可验证的优化方案。"
