@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2-D · B8 跨组激活的 SRAM 地址对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#142d42;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:24px}header{background:#123047;color:#fff;padding:22px 28px;border-radius:16px}
+h1{font-size:clamp(21px,3.1vw,32px);margin:7px 0}h2{font-size:19px;margin:0}h3{margin:0 0 12px;font-size:16px}
+header small{letter-spacing:1.3px;color:#9ee0d5}p{margin:8px 0}section{background:white;padding:18px 22px;margin:16px 0;border-radius:14px;break-inside:avoid}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}article{border:1px solid #d5dfe6;border-radius:10px;padding:14px}
+.line{display:grid;grid-template-columns:84px minmax(74px,1fr) 138px;align-items:center;gap:6px;font-size:13px;margin:7px 0}
+code{font-size:12px;text-align:right} .rail{height:15px;background:#edf1f4;position:relative;border-radius:3px}
+i{position:absolute;height:100%;left:var(--start);width:var(--size);background:#2560a5;border-radius:2px}
+i.vp{background:#008678}i.red{background:#bd3046}i.parent{background:#b9c7d4}
+.hit{color:#ad1d3c} .ok{color:#006e66} .caption{font-size:13px;color:#435c71} .key{margin:16px 0}
+summary{cursor:pointer;font-weight:600}article p{font-size:14px;margin:9px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid #dae3e8} th{background:#f4f7f9}
+@media(max-width:940px){.grid{grid-template-columns:1fr}}@media(max-width:540px){main{padding:9px}header,section,article{padding:12px}.line{grid-template-columns:75px 1fr}.line code{grid-column:2}th,td{padding:5px;font-size:12px}}
+@media print{main{padding:0}body{background:white}*{print-color-adjust:exact}.grid{grid-template-columns:1fr}section{border:1px solid #ddd}}
+</style></head><body><main><header><small>GDN · TP4 / B8　　P2-D　　2026-12-28</small>
+<h1>一次加载四行，哪一组能提前做卷积？</h1>
+<p>第 2 行的收信移至发布处，第 4 行仍在入口收信。新增写回依赖，保留 P1-A。</p>
+<p>编译结果　·　RMSNorm 与 Add RMSNorm 一致　·　未运行 P2-D 仿真</p></header>
+<p class="key"><b>横轴为每核 SRAM 字节地址，区间左闭右开。</b> 灰色表示父缓冲，蓝色表示 PE 实际读取范围，绿色表示 VP 写入，红色标出写入与实际读区的交集。两个投影示例共用 [16160, 48928) 这一窗口。跨界色条按窗口裁剪，完整范围见右侧数值。</p><section><h2>行 2 卷积　／　PE 投影行 4–5</h2><p class="caption">每核投影两个样本。同步分析使用父缓冲区，实际读取范围由 PE 描述符的位置和尺寸确定。</p><div class="grid"><article><h3>P1-A</h3><div class="line"><span>同步范围</span><div class="rail"><i class="parent" style="--start:0.0000%;--size:50.0000%"></i></div>
+<code>[16160, 32544)</code></div>
+<div class="line"><span>PE 读</span><div class="rail"><i class="" style="--start:0.0000%;--size:50.0000%"></i></div>
+<code>[16160, 32544)</code></div>
+<div class="line"><span>p0 写</span><div class="rail">　窗口外</div>
+<code>[503264, 507360)</code></div>
+<div class="line"><span>p1 写</span><div class="rail"><i class="vp" style="--start:25.0000%;--size:12.5000%"></i><i class="red" style="--start:25.0000%;--size:12.5000%"></i></div>
+<code>[24352, 28448)</code></div>
+<div class="line"><span>p2 写</span><div class="rail"><i class="vp" style="--start:37.5000%;--size:12.5000%"></i><i class="red" style="--start:37.5000%;--size:12.5000%"></i></div>
+<code>[28448, 32544)</code></div>
+<div class="line"><span>p3 写</span><div class="rail"><i class="vp" style="--start:90.6250%;--size:9.3750%"></i></div>
+<code>[45856, 49952)</code></div>
+<p class="hit"><b>分支入口收信</b>　直接重叠项为 p1、p2</p><p class="caption">RMS token #629　·　Add token #630</p></article><article><h3>P2-D</h3><div class="line"><span>同步范围</span><div class="rail"><i class="parent" style="--start:0.0000%;--size:100.0000%"></i></div>
+<code>[16160, 48928)</code></div>
+<div class="line"><span>PE 读</span><div class="rail"><i class="" style="--start:0.0000%;--size:50.0000%"></i></div>
+<code>[16160, 32544)</code></div>
+<div class="line"><span>p0 写</span><div class="rail">　窗口外</div>
+<code>[66336, 70432)</code></div>
+<div class="line"><span>p1 写</span><div class="rail">　窗口外</div>
+<code>[70432, 74528)</code></div>
+<div class="line"><span>p2 写</span><div class="rail">　窗口外</div>
+<code>[74528, 78624)</code></div>
+<div class="line"><span>p3 写</span><div class="rail">　窗口外</div>
+<code>[78624, 82720)</code></div>
+<p class="ok"><b>发布处收信</b>　直接重叠项为 无</p><p class="caption">RMS token #645　·　Add token #646</p></article></div>
+<p>复用父缓冲区时，第 2 行的四项临时量全部移到窗口外。</p></section>
+<section><h2>行 4 卷积　／　PE 投影行 6–7</h2><p class="caption">每核投影两个样本。同步分析使用父缓冲区，实际读取范围由 PE 描述符的位置和尺寸确定。</p><div class="grid"><article><h3>P1-A</h3><div class="line"><span>同步范围</span><div class="rail"><i class="parent" style="--start:0.0000%;--size:50.0000%"></i></div>
+<code>[16160, 32544)</code></div>
+<div class="line"><span>PE 读</span><div class="rail"><i class="" style="--start:0.0000%;--size:50.0000%"></i></div>
+<code>[16160, 32544)</code></div>
+<div class="line"><span>p0 写</span><div class="rail">　窗口外</div>
+<code>[494464, 498560)</code></div>
+<div class="line"><span>p1 写</span><div class="rail">　窗口外</div>
+<code>[511200, 515296)</code></div>
+<div class="line"><span>p2 写</span><div class="rail"><i class="vp" style="--start:37.5000%;--size:12.5000%"></i><i class="red" style="--start:37.5000%;--size:12.5000%"></i></div>
+<code>[28448, 32544)</code></div>
+<div class="line"><span>p3 写</span><div class="rail"><i class="vp" style="--start:90.6250%;--size:9.3750%"></i></div>
+<code>[45856, 49952)</code></div>
+<p class="hit"><b>分支入口收信</b>　直接重叠项为 p2</p><p class="caption">RMS token #630　·　Add token #631</p></article><article><h3>P2-D</h3><div class="line"><span>同步范围</span><div class="rail"><i class="parent" style="--start:0.0000%;--size:100.0000%"></i></div>
+<code>[16160, 48928)</code></div>
+<div class="line"><span>PE 读</span><div class="rail"><i class="" style="--start:50.0000%;--size:50.0000%"></i></div>
+<code>[32544, 48928)</code></div>
+<div class="line"><span>p0 写</span><div class="rail"><i class="vp" style="--start:12.5000%;--size:12.5000%"></i></div>
+<code>[20256, 24352)</code></div>
+<div class="line"><span>p1 写</span><div class="rail"><i class="vp" style="--start:25.0000%;--size:12.5000%"></i></div>
+<code>[24352, 28448)</code></div>
+<div class="line"><span>p2 写</span><div class="rail"><i class="vp" style="--start:37.5000%;--size:12.5000%"></i></div>
+<code>[28448, 32544)</code></div>
+<div class="line"><span>p3 写</span><div class="rail"><i class="vp" style="--start:50.0000%;--size:12.5000%"></i><i class="red" style="--start:50.0000%;--size:12.5000%"></i></div>
+<code>[32544, 36640)</code></div>
+<p class="hit"><b>分支入口收信</b>　直接重叠项为 p3</p><p class="caption">RMS token #646　·　Add token #647</p></article></div>
+<p>第 4 行 p0–p2 只覆盖前半区。p3 覆盖后半区的前 4 KiB，所以仅缩小同步分析范围仍然不够。</p></section>
+<section><h2>另外四处新增的先读后写依赖</h2><p class="caption">可展开每项查看交叉区间。重叠字节描述地址范围，不能折算为等待周期。</p><details open><summary>行 2 · State 写回与门控计算　<span class="hit">+512 B</span></summary><table><tr><th>版本</th><th>ST 读区</th><th>VP 写区</th><th>交集</th></tr>
+<tr><td>P1-A</td><td>[45856, 113440)</td><td>[24864, 26912)</td><td>无</td></tr>
+<tr><td>P2-D</td><td>[72480, 140064)</td><td>[70944, 72992)</td><td>[72480, 72992)</td></tr>
+</table></details><details open><summary>行 2 · 门控输出写回与下一组发布　<span class="hit">+1,024 B</span></summary><table><tr><th>版本</th><th>ST 读区</th><th>VP 写区</th><th>交集</th></tr>
+<tr><td>P1-A</td><td>[31008, 32032)</td><td>[20256, 26912)</td><td>无</td></tr>
+<tr><td>P2-D</td><td>[68384, 69408)</td><td>[66336, 72992)</td><td>[68384, 69408)</td></tr>
+</table></details><details open><summary>发布 4–5 · 发布写回与门控查表加载　<span class="hit">+768 B</span></summary><table><tr><th>版本</th><th>ST 读区</th><th>LD 写区</th><th>交集</th></tr>
+<tr><td>P1-A</td><td>[20256, 26912)</td><td>[509920, 510688)</td><td>无</td></tr>
+<tr><td>P2-D</td><td>[66336, 72992)</td><td>[66336, 67104)</td><td>[66336, 67104)</td></tr>
+</table></details><details open><summary>行 5 · 前四行输出写回与 State 加载　<span class="hit">+16,384 B</span></summary><table><tr><th>版本</th><th>ST 读区</th><th>LD 写区</th><th>交集</th></tr>
+<tr><td>P1-A</td><td>[28448, 44832)</td><td>[417904, 485488)</td><td>无</td></tr>
+<tr><td>P2-D</td><td>[28448, 44832)</td><td>[26400, 93984)</td><td>[28448, 44832)</td></tr>
+</table></details></section>
+<p class="caption">依据冻结编译器的 PE 描述符、SRAM 地址分配和同步报告生成。没有使用 P2-D 推测周期或虚拟时序。</p></main></body></html>
