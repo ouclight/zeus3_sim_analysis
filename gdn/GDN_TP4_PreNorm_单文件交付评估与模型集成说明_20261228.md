@@ -1,6 +1,6 @@
 # Qwen3.5-9B TP4 ｜ Pre-Norm + GDN 单文件交付与模型集成
 
-**可按一个 Python 源文件和本说明交接。** 适用已具备 Zeus Triton JIT 环境的 BF16 单层 Decode。把 `gdn_tp4_prenorm_jit.py` 放入模型工程可导入目录，直接调用其中的权重打包、状态管理和融合入口。原模型代码仍负责接入调用、序列槽位和 TP 归约。
+**可按一个 Python 源文件和本说明交接。** 适用已具备 Zeus Triton JIT 环境的 BF16 单层 Decode。把 `sgl_gdn_in_proj_conv_recurrent_o_proj_triton.py` 放入模型工程可导入目录，直接调用其中的权重打包、状态管理和融合入口。原模型代码仍负责接入调用、序列槽位和 TP 归约。
 
 | 支持范围 | 约定 |
 |---|---|
@@ -22,9 +22,11 @@ export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export ZECC_KERNEL_MODE=jit
 unset ZECC_AOT_BUNDLE
 export ZECC_JIT_LOG=1
-python -c 'import torch_zeus, gdn_tp4_prenorm_jit as g; print(g.__file__)'
-sha256sum gdn_tp4_prenorm_jit.py
+python -c 'import torch_zeus, sgl_gdn_in_proj_conv_recurrent_o_proj_triton as g; print(g.__file__)'
+sha256sum sgl_gdn_in_proj_conv_recurrent_o_proj_triton.py
 ```
+
+若工程中已有同名模块，请确认打印的路径指向本次交付的文件，再核对摘要。
 
 交付源码 SHA-256 为 `ea2132adfa77447adcd819b6880bbf38c4366db693daa890c47947bbe51846d6`。验收用原始冻结编译器 `29102d73750956d09f64698908b6a47b34d306266763767dbbb5fea55668f44e`。源码不追加 `--l2-isolate-store-reloads`，模型进程的额外编译参数也应排除它。首次验证建议使用独立的空 JIT 缓存。保留 `ZECC_JIT_LOG=1` 确认启动路径，正式服务可按需关闭。
 
@@ -45,7 +47,7 @@ sha256sum gdn_tp4_prenorm_jit.py
 ```python
 import torch
 import torch_zeus
-import gdn_tp4_prenorm_jit as gdn
+import sgl_gdn_in_proj_conv_recurrent_o_proj_triton as gdn
 
 def load_layer(device_index, qkvz_cpu, ba_cpu, a_log, dt_bias,
                out_proj_cpu, conv, gate_norm, pre_weight):
