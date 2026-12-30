@@ -6,12 +6,21 @@
 
 ## 发给同事的文件
 
-在发送端 `/home/zhangds/workspace/gdn_repro/` 取以下两个文件。无需再传旧 GDN 包，也无需复制原仓库、安装系统 Python 包或重新构建编译器。
+交付包通过 Git LFS 存放在本仓库的 `gdn/` 目录中。已有仓库的用户请先更新到包含此包的版本，在仓库根目录执行以下命令。获取文件的机器需要安装 Git LFS。
+
+```bash
+git lfs install --local
+git lfs pull --include="gdn/zeus_sgl_triton_ops_20261230.tar.xz" --exclude=""
+cd gdn
+sha256sum -c zeus_sgl_triton_ops_20261230.tar.xz.sha256
+```
+
+若压缩包只有 134 字节，说明当前文件是 LFS 指针，请先完成 LFS 下载并确认校验通过。离线测试机只需接收以下两个文件，无需安装 Git LFS。无需再传旧 GDN 包，也无需复制原仓库、安装系统 Python 包或重新构建编译器。
 
 - `zeus_sgl_triton_ops_20261230.tar.xz`，约 354.8 MiB，解压后约 1.4 GiB，占用空间以接收端文件系统为准。
 - `zeus_sgl_triton_ops_20261230.tar.xz.sha256`，SHA-256 为 `12c0d1c068bf03e091e07dc1fd42deb91648d014974efa208b0c849fea6ba4b5`。
 
-包内含内部源码、原生库和 GDN 测试数据，仅通过获授权的内部渠道传递。GitHub 只保留本说明。目标机器应有可执行的解压目录、可写的 /tmp 和 /dev/shm、Bash、tar、xz 及 GNU coreutils。需允许本地子进程、Unix socket 和共享内存。建议至少预留 3 GiB 磁盘空间，大模型用例另计。验证机使用 glibc 2.31，尚未登录同事的实际服务器验证。
+包内含内部源码、原生库和 GDN 测试数据，请仅向获得授权的同事分发。目标机器应有可执行的解压目录、可写的 /tmp 和 /dev/shm、Bash、tar、xz 及 GNU coreutils。需允许本地子进程、Unix socket 和共享内存。建议至少预留 3 GiB 磁盘空间，大模型用例另计。验证机使用 glibc 2.31，尚未登录同事的实际服务器验证。
 
 ## 接收端快速验收
 
