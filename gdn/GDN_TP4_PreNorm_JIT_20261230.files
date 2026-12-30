@@ -1,0 +1,87 @@
+# GDN TP4 Pre-Norm JIT 2026-12-30. Paths relative to gdn_repro/.
+# Use rsync -arR and the excludes in the companion guide. Recreate runtime link afterwards.
+# Required extra local file (not in the list root): libzccl.so.0 -> torch_zeus/runtime/build/libzccl.so.0.
+# Create experiment_data/prenorm_jit_opt_20261228/runtime/sgl_kernel_zeus_triton -> ../../../torch_zeus/sgl-kernel-zeus-triton/python.
+# 1. Kernel
+prenorm_jit_single/sgl_gdn_in_proj_conv_recurrent_o_proj_triton.py
+# 2. Python, Triton and backends
+python-env/bin/python
+python-env/bin/python3
+python-env/bin/python3.13
+python-env/lib/
+python-env/share/terminfo/
+triton_qmnpu/python/triton/
+triton_qmnpu/third_party/amd/
+triton_qmnpu/third_party/nvidia/
+triton_qmnpu/third_party/proton/proton/
+triton_shared/backend/
+triton_shared/tools/zecc/
+triton_shared/zeus_compile.py
+# 3. Frozen tools and compatibility guards
+frozen_toolchain/triton_shared/tools/
+frozen_toolchain/compiler_source/ci/zeus518_zbin.py
+toolchain/gdn_20261221/bin/zeus-compiler
+# 4. Torch Zeus, SGL, native runtime, simulator and topology
+torch_zeus/tools/activate_torch_zeus_vcs.sh
+torch_zeus/torch_zeus/
+torch_zeus/sgl-kernel-zeus-triton/python/
+torch_zeus/runtime/build/libzert.so
+torch_zeus/zenl/build/libzenl.so
+torch_zeus/zenl/build/libzenl.so.0
+torch_zeus/zeus_sim_run/
+torch_zeus/codex_work/gdn_git_merge_20261210/benchmark.py
+cycle-sim/zeus3sim
+sim_support/Zeus3FunctionalSimulator/
+# 5. Input, reference and audit
+baselines/prenorm_p3f/env.sh
+baselines/prenorm_p3f/ordinary.pt
+baselines/prenorm_p3f/gold.json
+baselines/prenorm_p3f/cpu_reference.py
+baselines/prenorm_p3f/verify.py
+baselines/prenorm_p3f/main/plan.json
+baselines/prenorm_p3f/main/source/
+experiment_data/prenorm_single_eval_20261228/probe01/accepted.json
+experiment_data/prenorm_single_eval_20261228/baseline02/1/dump/25431950c3d484c8e32f8e107b32766a88675dfc81ac2e7e4885c4417d563e27/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/1/dump/b4a530285a95b32abf889075a52e93a747b3fde0176f1ed681676ebd977b90fd/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/1/dump/25431950c3d484c8e32f8e107b32766a88675dfc81ac2e7e4885c4417d563e27/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/1/dump/b4a530285a95b32abf889075a52e93a747b3fde0176f1ed681676ebd977b90fd/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/1/dump/25431950c3d484c8e32f8e107b32766a88675dfc81ac2e7e4885c4417d563e27/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/1/dump/b4a530285a95b32abf889075a52e93a747b3fde0176f1ed681676ebd977b90fd/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/2/dump/94a5ba1d65f7b1b30bf5a97b7c2d44848d1223ee08b0aa2f81cf454753a8b241/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/2/dump/f1b45df25e0174bc5b24ff1bf2ad50ee27108ceab69181577cef5accb907a077/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/2/dump/94a5ba1d65f7b1b30bf5a97b7c2d44848d1223ee08b0aa2f81cf454753a8b241/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/2/dump/f1b45df25e0174bc5b24ff1bf2ad50ee27108ceab69181577cef5accb907a077/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/2/dump/94a5ba1d65f7b1b30bf5a97b7c2d44848d1223ee08b0aa2f81cf454753a8b241/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/2/dump/f1b45df25e0174bc5b24ff1bf2ad50ee27108ceab69181577cef5accb907a077/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/4/dump/604319d0e3de1074b1c9d83a6ea89d49d5bebbdb60c5094b30b5b09fe2cc70e4/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/4/dump/60c2de08c5e553495dd334e219d5bcdc883ad60e112b6579e07b292b1e0390d0/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/4/dump/604319d0e3de1074b1c9d83a6ea89d49d5bebbdb60c5094b30b5b09fe2cc70e4/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/4/dump/60c2de08c5e553495dd334e219d5bcdc883ad60e112b6579e07b292b1e0390d0/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/4/dump/604319d0e3de1074b1c9d83a6ea89d49d5bebbdb60c5094b30b5b09fe2cc70e4/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/4/dump/60c2de08c5e553495dd334e219d5bcdc883ad60e112b6579e07b292b1e0390d0/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/6/dump/8efa3958eaf8072ba4fedae86916b56fcc41a8b2ec3b1049ebe3f58b8b3025cb/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/6/dump/c68c98781d05ca7c0bb350fcba88d935042b3c3f0be2007ce9a1d434a1a2d978/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/6/dump/8efa3958eaf8072ba4fedae86916b56fcc41a8b2ec3b1049ebe3f58b8b3025cb/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/6/dump/c68c98781d05ca7c0bb350fcba88d935042b3c3f0be2007ce9a1d434a1a2d978/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/6/dump/8efa3958eaf8072ba4fedae86916b56fcc41a8b2ec3b1049ebe3f58b8b3025cb/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/6/dump/c68c98781d05ca7c0bb350fcba88d935042b3c3f0be2007ce9a1d434a1a2d978/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/8/dump/b7403bea31a3c35a237fd60cc7fb9e912f3c2db55d263006873c0bfe752bbfff/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/8/dump/cfba9c04349731bb90ef2bf48fe82df92cb33d823901dc444c438ee6acfd1642/metadata.json
+experiment_data/prenorm_single_eval_20261228/baseline02/8/dump/b7403bea31a3c35a237fd60cc7fb9e912f3c2db55d263006873c0bfe752bbfff/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/8/dump/cfba9c04349731bb90ef2bf48fe82df92cb33d823901dc444c438ee6acfd1642/kernel.zbin
+experiment_data/prenorm_single_eval_20261228/baseline02/8/dump/b7403bea31a3c35a237fd60cc7fb9e912f3c2db55d263006873c0bfe752bbfff/kernel.ttir
+experiment_data/prenorm_single_eval_20261228/baseline02/8/dump/cfba9c04349731bb90ef2bf48fe82df92cb33d823901dc444c438ee6acfd1642/kernel.ttir
+# 6. Frozen JIT driver and shared harness
+experiment_data/prenorm_jit_opt_20261228/trial.py
+experiment_data/prenorm_jit_opt_20261228/launch.sh
+experiment_data/prenorm_jit_opt_20261228/run.py
+experiment_data/prenorm_jit_opt_20261228/audit.py
+experiment_data/prenorm_jit_opt_20261228/switch_case.py
+# 7. P4 JIT driver and compiler
+experiment_data/prenorm_jit_opt_20261228/p4v2_trial.py
+experiment_data/prenorm_jit_opt_20261228/p4v2_launch.sh
+experiment_data/prenorm_jit_opt_20261228/p4v2_run.py
+experiment_data/prenorm_jit_opt_20261228/p4v2_audit.py
+experiment_data/prenorm_jit_opt_20261228/p4v2build/zeus-compiler
+experiment_data/prenorm_jit_opt_20261228/p4v2build/sha
+experiment_data/prenorm_jit_opt_20261228/p1a_src/sgl_gdn_in_proj_conv_recurrent_o_proj_triton.py
