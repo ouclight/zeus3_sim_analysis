@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Model2Hardware · 运算图设计原型 E01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1a3046;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;background:#f5f8fb}
+body{display:grid;grid-template-columns:218px minmax(0,1fr) 348px;height:100dvh}
+aside,article{padding:19px;background:white;overflow:auto}aside{border-right:1px solid #dae3ec;display:flex;flex-direction:column;gap:6px}article{border-left:1px solid #dae3ec}
+h1,h2,h3,p{margin:0 0 10px}h1,h2{font-size:19px;letter-spacing:-.4px}h3{font-size:14px;margin-top:17px}small,.dim,summary{font-size:12px;color:#546b81}strong{color:#115ac3}
+button,select{cursor:pointer;font:inherit;color:inherit;background:white;border:1px solid #d5e0eb;border-radius:8px;padding:6px 9px}
+button:hover,button:focus-visible,select:hover{border-color:#4888df;background:#edf5ff}button:focus-visible,select:focus-visible{outline:2px solid #3474d4}
+aside button{border-color:transparent;text-align:left}aside button.active,.go{color:#134faa;background:#e7f1ff;font-weight:600}
+.logo{display:flex;align-items:center;gap:7px;font-weight:750;font-size:15px;margin-bottom:10px}
+.logo b{background:#165584;color:white;border-radius:9px;padding:5px 8px}
+.status{margin-top:auto;background:#fff6df;padding:10px;color:#825004;border-radius:8px;font-size:12px}
+main{display:flex;flex-direction:column;min-height:0}
+nav,footer{display:flex;align-items:center;gap:6px;padding:9px 14px;border-bottom:1px solid #dae3ec;background:white;flex-wrap:wrap}nav button{border:0;font-size:13px;padding:4px}nav select{margin-left:auto;font-size:12px}
+footer{border-top:1px solid #dae3ec;border-bottom:none;color:#51677d;font-size:12px;justify-content:space-between}
+#canvas{overflow:auto;flex:1;padding:18px 14px;background:radial-gradient(#dce6ef .8px,transparent .9px) 0 0/18px 18px}
+.flow{max-width:670px;margin:auto;text-align:center}#canvas h2{font-size:16px}
+.node{width:min(100%,402px);display:inline-grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px;text-align:left;padding:8px 14px;border-left:4px solid var(--tone,#3374d5);box-shadow:0 2px 4px #23456d09}
+.node b{font-size:14px}.node small{grid-column:1}.node em{grid-column:2;grid-row:1/3;font:600 12px/1.6 system-ui;color:var(--tone,#265cad);text-align:right}
+.selected{outline:2px solid #3374d5;outline-offset:2px}.node.hot{background:#ffefd9;border-left-color:#d66d13}.node.warm{background:#fff8eb}.node.na{background:#edf1f5}
+.edge{min-height:33px;position:relative;display:flex;align-items:center;text-align:left;padding-left:calc(50% + 13px);font-size:11px;color:#486782;overflow-wrap:anywhere}
+.edge:before{content:"";position:absolute;left:50%;top:0;height:calc(100% - 6px);border-left:2px solid #718ea8}
+.edge:after{content:"";position:absolute;left:calc(50% - 4px);bottom:1px;border:5px solid transparent;border-top:7px solid #718ea8;border-bottom:0}
+.edge.lit{color:#1453b6;font-weight:600}.edge.lit:before{border-color:#2164cb}.edge.lit:after{border-top-color:#2164cb}
+.row{display:flex;gap:10px;justify-content:center}.row .node{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:8px;overflow-wrap:anywhere}.row .node em{text-align:left}
+.fork{display:block;width:100%;height:30px;color:#597a9e}.note{color:#51677d;font-size:12px;margin:10px auto;max-width:440px}
+article header{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+article button{font-size:12px}article .go{width:100%;padding:10px;margin:8px 0;font-size:14px}
+.line{padding:8px 0;border-bottom:1px solid #e9eef3;display:grid;grid-template-columns:1fr auto;gap:2px 6px}.line small{grid-column:1/-1}
+summary{cursor:pointer;font-weight:bold}details{padding:11px 0;overflow-wrap:anywhere}
+.box{background:#f0f6fc;border-radius:9px;padding:12px;overflow-wrap:anywhere;margin:9px 0}
+.group{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px auto}
+.group button{font-size:12px}.group .mla{color:#6842a7;background:#f6f0ff}
+@media(max-width:1100px){body{grid-template-columns:180px minmax(0,1fr) 300px}aside,article{padding:12px}}
+@media(max-width:850px){body{display:flex;flex-direction:column;height:auto}aside{display:block}#tree{display:grid;grid-template-columns:1fr 1fr}aside select{width:100%;margin-top:5px}aside .logo,aside h3,aside .scenario{display:none}aside button{font-size:12px;padding:4px}.status{margin-top:6px;padding:4px}#canvas{padding:14px 7px}article{overflow:visible}article header{position:sticky;top:0;background:white;padding:9px 0}.row{gap:4px}.row .node b{font-size:12px}.group{grid-template-columns:repeat(3,1fr)}}
+</style>
+<aside><div class="logo"><b>M</b> Model2Hardware</div><small>离线设计原型 · E01</small>
+<h3>运算图</h3><div id="tree"></div>
+<h3>按类型定位</h3><select id="jump" aria-label="按类型定位"><option value="">选择代表层</option><option value="1">KDA + Dense</option><option value="2">KDA + MoE</option><option value="4">MLA + MoE</option></select>
+<div class="scenario"><h3>推理场景</h3>单请求 · Decode<br>历史 4,096 Token<br>Batch 1 · 当前 1 Token<br>目标 20 Token/s</div>
+<div class="status">部分分析 · partial<br>语义未核验 · not_verified<br>容量与读写总量未知</div>
+<button onclick="show('')">查看模型名片 ↗</button></aside>
+<main><nav><span id="crumb"></span><select id="metric" aria-label="资源着色"><option value="">模块类型</option><option value="0">计算量 · FLOPs</option><option value="1">逻辑读取 · B</option></select></nav>
+<section id="canvas" aria-label="逻辑主路径"></section>
+<footer><span>单击查看详情 · 双击进入子图</span><span id="legend"></span></footer></main>
+<article id="detail" aria-label="模型名片与节点详情"></article>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const pages=['Decode 单步','93 层结构','第 2 层','KDA 内部'];
+let page=0,selected='',expanded=false;
+const items={
+ input:['输入 Token','当前词元的编号','ID'],
+ emb:['Embedding','查表得到隐藏向量','1 × 1 × 7168',0,14336],
+ layers:['Transformer × 93','逐层更新当前词元的特征','查看层序 ›',null,null,1],
+ norm:['AttnRes + Norm','汇总跨层特征，再归一化','7168'],
+ head:['LM Head','为词表中的每个候选词元打分','7168 → 163840',2348810240,2348824576],
+ greedy:['Greedy','处理得分后选择最高分对应的编号','下一 Token',0,328328],
+ repeat:['第 5–92 层 · 22 组','每组依次为 KDA、KDA、KDA、MLA','展开'],
+ a:['AttnRes · 注意力前','聚合特征，准备注意力输入','7168',136198,86016],
+ att:['KDA · 递推注意力','结合当前特征与跨步历史状态','展开 ›',898674784,894598216,3],
+ p:['Prefix 更新 · 注意力后','将注意力结果纳入跨层特征','7168',7168,0],
+ b:['AttnRes · 前馈前','聚合更新后的特征，准备专家输入','7168',136198,86016],
+ moe:['LatentMoE + 共享专家','路由选择部分专家，并合并共享路径','896 选 16',1965758897,661156864],
+ r:['Prefix 更新 · 前馈后','更新传递到后续层的特征','7168',7168,0],
+ x:['隐藏向量','来自注意力前的 AttnRes','7168'],
+ q:['Q Projection','查询向量投影','7168 → 12288',176160768,176175104],
+ k:['K Projection','键向量投影','7168 → 12288',176160768,176160768],
+ v:['V Projection','值向量投影','7168 → 12288',176160768,176160768],
+ conv:['短卷积与 SiLU','合并 Q、K、V，结合局部历史','96 头 × 128',294912,884740],
+ recur:['Delta 递推','读取并更新每个头的历史状态','96 头',11157504,6464068],
+ gate:['归一化与输出门控','控制各头输出，再合并维度','12288'],
+ out:['O Projection','投影回层间隐藏维度','12288 → 7168',176160768,176185344]
+};
+for(let i=1;i<=93;i++){
+ const kind=i===1?'KDA + Dense':i===93||i%4===0?'MLA + MoE':'KDA + MoE';
+ items['L'+i]=['第 '+i+' 层 · '+kind,'Layer '+(i-1),i===2?'示例 ›':'7168'];
+}
+items.L2.push(2864720413,1555927112,2);
+const line=(a,b,c='')=>'<div class="line"><span>'+a+'</span><strong>'+b+'</strong>'+(c?'<small>'+c+'</small>':'')+'</div>';
+const num=n=>n.toLocaleString('en-US');
+function val(id,m){
+ const n=items[id][3+Number(m)];
+ return n==null?'未列示':(m==='1'&&!['conv','head'].includes(id)?'小计 ':'')+num(n)+(m==='0'?' FLOPs':' B');
+}
+function card(id){
+ const [title,sub,tag]=items[id],m=$('metric').value,n=items[id][3+Number(m)];
+ const color=m===''?'':n==null?'na':n>=1e8?'hot':n>0?'warm':'';
+ const tone=/^L/.test(id)&&title.includes('MLA')||id==='moe'?'#8057b4':['input','greedy','r','p'].includes(id)?'#167668':'#2560ae';
+ return '<button data-id="'+id+'" class="node '+color+(id===selected?' selected':'')+'" style="--tone:'+tone+'"><b>'+title+'</b><small>'+sub+'</small><em>'+(m===''?(id==='repeat'&&expanded?'收起':tag):val(id,m))+'</em></button>';
+}
+function edge(a,b,label=''){
+ const on=[a,b].includes(selected);
+ return '<div class="edge '+(on?'lit':'')+'">'+label+(on&&label.startsWith('[1,1,7168]')?' · 隐藏向量':'')+'</div>';
+}
+function chain(ids,labels=[]){return ids.map((id,i)=>(i?edge(ids[i-1],id,labels[i-1]):'')+card(id)).join('')}
+function fork(up){
+ return '<svg class="fork" viewBox="0 0 600 30" preserveAspectRatio="none" aria-hidden="true"><path stroke="currentColor" fill="none" stroke-width="1.6" d="'+(up?'M100 0V14H500V0M300 0V26 M295 21L300 28L305 21':'M300 0V14H100V27M500 27V14H300V27 M95 22L100 28L105 22 M295 22L300 28L305 22 M495 22L500 28L505 22')+'"/></svg>';
+}
+function render(){
+ $('tree').innerHTML=pages.map((t,i)=>'<button style="width:100%" class="'+(i===page?'active':'')+'" onclick="go('+i+')">'+['01','02','03','04'][i]+'　'+t+'</button>').join('');
+ $('crumb').innerHTML=pages.slice(0,page+1).map((t,i)=>'<button onclick="go('+i+')">'+t+'</button>').join(' › ');
+ $('legend').textContent=$('metric').value===''?'逻辑主路径 · 非执行时间线':'浅黄 > 0 · 橙 ≥ 1 亿 · 灰为未列示';
+ let html='';
+ if(page===0) html=chain(['input','emb','layers','norm','head','greedy'],['Token ID','[1,1,7168]','[1,1,7168]','[1,1,7168]','词表得分'])+edge('greedy','end','输出编号')+'<strong>下一个 Token</strong>';
+ if(page===1){
+  html=chain(['L1','L2','L3','L4','repeat']);
+  if(expanded)html+='<div class="group">'+Array.from({length:88},(_,j)=>'<button data-id="L'+(j+5)+'" class="'+(j%4===3?'mla ':'')+(selected==='L'+(j+5)?'active':'')+'">第 '+(j+5)+' 层 · '+(j%4===3?'MLA':'KDA')+'</button>').join('')+'</div>';
+  html+=edge('repeat','L93')+card('L93')+'<p class="note">层号从 1 起，源码从 0 起。各层权重和状态独立。<br>第 2 层可进入模块示例。</p>';
+ }
+ if(page===2)html=chain(['a','att','p','b','moe','r'],['[1,1,7168]','注意力结果','更新后的特征','[1,1,7168]','前馈结果']);
+ if(page===3){
+  const focus=['q','k','v'].includes(selected);
+  html=card('x')+'<div class="note">[1,1,7168]'+(focus?' · BF16 · 输入激活':'')+'</div>'+fork(false)+'<div class="row">'+['q','k','v'].map(card).join('')+'</div>'+fork(true)+'<div class="note">'+(focus?selected.toUpperCase()+' · BF16 · ':'每路 ')+'[1,1,12288] → QKV Stack</div>'+chain(['conv','recur','gate','out'],['Q / K / V 各 [1,1,96,128]','递推结果','[1,1,12288]'])+'<p class="note">仅示意 Q/K/V 主路径，门控分支及跨步状态边省略。<br>选择 Q Projection 查看推导。</p>';
+ }
+ $('canvas').innerHTML='<div class="flow">'+html+'</div>';
+}
+function profile(){
+ return '<h2>KIMI 3</h2><small>文本推理 · 单步 Decode · v20 融合</small><h3>基础结构</h3>'+
+ line('Transformer','93 层','当前词元依次经过的处理层')+line('隐藏维度','7,168','层间传递的特征向量长度')+
+ '<h3>注意力 · 如何利用历史</h3>'+line('KDA','69 层','用递推状态保留历史信息')+line('MLA','24 层','访问压缩的 KV 缓存')+line('注意力头','96 个 / 层','将注意力计算分成多组')+
+ '<h3>前馈 · 如何选择专家</h3>'+line('MoE','92 层','第 1 层用 Dense，其余层使用 MoE')+line('可选路由专家','896 个 / MoE 层')+line('每个 Token 选中','16 个 / MoE 层')+line('共享专家','2 个 / MoE 层','独立于路由，参考实现合成一个前馈网络')+
+ '<details><summary>资源分析摘要 · 总量未知项见下</summary>'+line('每步 FLOPs','278,447,371,371')+line('驻留小计','1,560,602,590,336 B')+line('逻辑读取小计','137,650,994,132 B')+line('逻辑写入小计','532,963,332 B')+'逻辑访问不等于 HBM 流量。18,392 节点 · 18,954 Tensor · 17,033 Storage · 98,422 项指标。</details><details><summary>快照与推理场景</summary>moonshotai/Kimi-K3 · c7945ea0 · B=1 · S=4096 · 20 Token/s · greedy_argmax</details>';
+}
+function detail(){
+ let html='<header><b>'+(selected?'节点详情':'模型名片')+'</b><button onclick="backToGraph()">返回画布</button></header>';
+ if(!selected)html+=profile();
+ else{
+  const [title,sub,tag,,,next]=items[selected];
+  html+='<button onclick="show(\'\')">← 模型名片</button><h2 style="margin-top:15px">'+title+'</h2><p>'+sub+'</p>';
+  if(next)html+='<button class="go" onclick="go('+next+')">进入'+pages[next]+' →</button>';
+  if(selected.startsWith('L'))html+='<div class="box">'+(title.includes('MLA')?'从压缩 KV 缓存读取历史。':'通过递推状态利用历史。')+(selected==='L1'?'前馈使用稠密网络。':'前馈使用路由专家与共享专家。')+'</div>';
+  if(selected==='q')html+='<h3>输入与输出 · 逻辑形状</h3>'+line('输入 X','[1,1,7168]','来自 AttnRes · BF16')+line('权重 W','[7168,12288]','按矩阵乘法方向 · BF16')+line('输出 Q','[1,1,12288]','传入 QKV Stack · BF16')+
+  '<h3>数学原理</h3><div class="box">Q = XW<br>12,288 = 96 个头 × 128 维<br>MAC = 1 × 7,168 × 12,288<br>= 88,080,384<br>FLOPs = 2 × MAC = 176,160,768</div>BF16 为条件存储类型。计算和累加精度未知。';
+  html+='<h3>每步资源</h3>'+line('计算量',val(selected,'0'))+line('逻辑读取',val(selected,'1'))+'<p class="note">小计表示总量未知。未列示不代表零。</p>';
+  if(selected==='q')html+=line('逻辑写入小计','98,752 B')+line('驻留小计','707,854,336 B')+'<h3>硬件含义</h3>单步只处理一个词元。若每步都需从外部加载权重，带宽可能限制吞吐。合并缓冲区的整行写入归 Q，不能与其他投影重复相加。<details><summary>运行时条件与依据</summary>vLLM 0.34.0 · v20 融合 · layer.001.attention.q_proj · F-C-CONTRACT-1。一次 FMA 计 2 FLOPs。逻辑读写不代表实际 HBM 流量。</details>';
+ }
+ $('detail').innerHTML=html;$('detail').scrollTop=0;
+}
+function backToGraph(){$('canvas').scrollIntoView({block:'start'})}
+function go(i){
+ page=i;selected='';$('jump').value='';render();detail();$('canvas').scrollTop=0;
+ if(innerWidth<=850)backToGraph();
+}
+function show(id){
+ selected=id;render();detail();
+ if(innerWidth<=850)$('detail').scrollIntoView({block:'start'});
+}
+$('canvas').onclick=e=>{
+ const btn=e.target.closest('[data-id]');if(!btn)return;
+ const id=btn.dataset.id;
+ if(id==='repeat'){expanded=!expanded;render();return}
+ if(e.detail===2&&items[id][5]){go(items[id][5]);return}
+ selected=id;
+ $('canvas').querySelectorAll('[data-id]').forEach(n=>n.classList.toggle('selected',n.dataset.id===id));
+ detail();
+ if(page===3||!items[id][5])render();
+ else $('canvas').querySelectorAll('.edge').forEach(n=>n.classList.toggle('lit',n.previousElementSibling===btn||n.nextElementSibling===btn));
+ if(innerWidth<=850)$('detail').scrollIntoView({block:'start'});
+};
+$('jump').onchange=e=>{if(e.target.value){const id='L'+e.target.value;go(1);show(id)}};
+$('metric').onchange=render;
+go(0);
+</script></html>
